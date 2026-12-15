@@ -12,13 +12,15 @@ import {
 import { Close } from "@mui/icons-material";
 import { Fragment } from "react";
 import "react-quill/dist/quill.snow.css";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AxiosError } from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
 import React, { useEffect, useContext } from "react";
 import { BasicJournal } from "../../pages/JournalsList";
 import SnackbarContext from "../../context/snackbar-context";
+import { useAuthSession } from "../../context/user-context";
 import useInput from "../../hooks/use-input";
+import { useSessionMutation } from "../../hooks/use-session-mutation";
+import { journalKeys } from "../../services/journal-queries";
 interface Props {
   open: boolean;
   handleClose: () => void;
@@ -63,6 +65,7 @@ const JournalFormDialog = ({
   } = useInput((value) => value.length > 0);
 
   const queryClient = useQueryClient();
+  const session = useAuthSession();
   const snackbarContext = useContext(SnackbarContext);
 
   useEffect(() => {
@@ -72,35 +75,28 @@ const JournalFormDialog = ({
     }
   }, [journal]);
 
-  const { isLoading, mutate } = useMutation<any, AxiosError, JournalInputState>(
-    api.createJournal,
-    {
-      onSuccess: (data) => {
-        handleClose();
-        snackbarContext.showMessage("Successfully created journal!");
-        queryClient.invalidateQueries({
-          queryKey: ["journals"],
-        });
-      },
-      onError: (error) => {
-        const err: any = error?.response?.data;
-        snackbarContext.showMessage(
-          err?.message || "Error creating journal!",
-          "error"
-        );
-      },
-    }
-  );
-
-  const { isLoading: isLoadingEditing, mutate: mutateEdit } = useMutation<
-    any,
-    AxiosError,
-    JournalEditInputState
-  >(api.updateJournal, {
+  const { isLoading, mutate } = useSessionMutation(session, api.createJournal, {
     onSuccess: () => {
       handleClose();
+      snackbarContext.showMessage("Successfully created journal!");
       queryClient.invalidateQueries({
-        queryKey: ["single-journal", journalId],
+        queryKey: journalKeys.list(session),
+      });
+    },
+    onError: (error) => {
+      const err: any = error?.response?.data;
+      snackbarContext.showMessage(
+        err?.message || "Error creating journal!",
+        "error"
+      );
+    },
+  });
+
+  const { isLoading: isLoadingEditing, mutate: mutateEdit } = useSessionMutation(session, api.updateJournal, {
+    onSuccess: (_, { journalId }) => {
+      handleClose();
+      queryClient.invalidateQueries({
+        queryKey: journalKeys.detail(session, journalId),
       });
       snackbarContext.showMessage("Successfully modified journal!");
     },

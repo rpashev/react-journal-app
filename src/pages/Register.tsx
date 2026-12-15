@@ -73,12 +73,7 @@ const Register = () => {
     any,
     AxiosError,
     RegisterInputState
-  >(api.register, {
-    onSuccess: (res) => {
-      context.login(res.data.token, res.data.userId);
-      snackbarContext.showMessage("You registered successfully!");
-    },
-  });
+  >(api.register);
 
   const showEmailError = emailError || (isLoading && !emailIsValid);
   const showPasswordError = passwordError || (isLoading && !passwordIsValid);
@@ -97,7 +92,15 @@ const Register = () => {
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    mutate({ password, repeatPassword, firstName, lastName, email });
+    mutate({ password, repeatPassword, firstName, lastName, email }, {
+      onSuccess: (res) => {
+        if (context.login(res.data.token, res.data.userId)) {
+          snackbarContext.showMessage("You registered successfully!");
+        } else {
+          snackbarContext.showMessage("Could not start your session. Please sign in.", "error");
+        }
+      },
+    });
   };
 
   return (

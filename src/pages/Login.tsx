@@ -34,18 +34,13 @@ const Login = () => {
     inputBlurHandler: passwordBlurHandler,
   } = useInput((value) => (value.length < 6 ? false : true));
 
-  const context = useContext(AuthContext);
+  const { login, sessionExpired } = useContext(AuthContext);
 
   const { isError, error, isLoading, mutate } = useMutation<
     any,
     AxiosError,
     LoginInputState
-  >(api.login, {
-    onSuccess: (res) => {
-      context.login(res.data.token, res.data.userId);
-      snackbarContext.showMessage("You logged in successfully!");
-    },
-  });
+  >(api.login);
 
   const showEmailError = emailError || (isLoading && !emailIsValid);
   const showPasswordError = passwordError || (isLoading && !passwordIsValid);
@@ -58,7 +53,15 @@ const Login = () => {
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    mutate({ email, password });
+    mutate({ email, password }, {
+      onSuccess: (res) => {
+        if (login(res.data.token, res.data.userId)) {
+          snackbarContext.showMessage("You logged in successfully!");
+        } else {
+          snackbarContext.showMessage("Could not start your session. Please try again.", "error");
+        }
+      },
+    });
   };
 
   return (
@@ -71,6 +74,11 @@ const Login = () => {
       >
         LOGIN
       </Typography>
+      {sessionExpired && (
+        <Alert severity="warning" sx={{ maxWidth: "20rem", margin: "1rem auto" }}>
+          Your session ended. Please sign in again.
+        </Alert>
+      )}
       <form
         onSubmit={submitHandler}
         style={{ maxWidth: "20rem", margin: "0 auto" }}

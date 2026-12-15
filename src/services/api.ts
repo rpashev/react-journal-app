@@ -1,7 +1,6 @@
-import axios from "axios";
+import axios, { type AxiosInstance } from "axios";
 import type { LoginInputState } from "../pages/Login";
 import { apiBaseUrl } from "./api-config";
-import axiosAuth from "./axios";
 import type {
   EntryEditInputState,
   EntryInputState,
@@ -27,15 +26,15 @@ const api = {
     });
   },
 
-  createJournal(data: JournalInputState) {
+  createJournal(axiosAuth: AxiosInstance, data: JournalInputState) {
     return axiosAuth.post("create-journal", data);
   },
 
-  getJournal(id: string | undefined) {
-    return axiosAuth.get(`/${id}`);
+  getJournal(axiosAuth: AxiosInstance, id: string, signal?: AbortSignal) {
+    return axiosAuth.get(`/${id}`, { signal });
   },
 
-  updateJournal(data: JournalEditInputState) {
+  updateJournal(axiosAuth: AxiosInstance, data: JournalEditInputState) {
     const payload = {
       journalName: data.journalName,
       description: data.description,
@@ -43,15 +42,15 @@ const api = {
     return axiosAuth.patch(`/${data.journalId}`, payload);
   },
 
-  deleteJournal(data: DeleteJournalState) {
+  deleteJournal(axiosAuth: AxiosInstance, data: DeleteJournalState) {
     return axiosAuth.delete(`/${data.journalId}`);
   },
 
-  getJournals() {
-    return axiosAuth.get(`${apiBaseUrl}journals`);
+  getJournals(axiosAuth: AxiosInstance, signal?: AbortSignal) {
+    return axiosAuth.get(`${apiBaseUrl}journals`, { signal });
   },
 
-  createEntry(data: EntryInputState) {
+  createEntry(axiosAuth: AxiosInstance, data: EntryInputState) {
     const payload = {
       title: data.title,
       body: data.body,
@@ -60,16 +59,16 @@ const api = {
     return axiosAuth.post(`/${data.id}/create-entry`, payload);
   },
 
-  getEntry(journalID: string, entryID: string) {
+  getEntry(axiosAuth: AxiosInstance, journalID: string, entryID: string) {
     return axiosAuth.get(`/${journalID}/${entryID}`);
   },
 
-  editEntry(data: EntryEditInputState) {
+  editEntry(axiosAuth: AxiosInstance, data: EntryEditInputState) {
     const payload = { title: data.title, body: data.body };
     return axiosAuth.patch(`/${data.journalId}/${data.entryId}`, payload);
   },
 
-  deleteEntry(data: DeleteEntryState) {
+  deleteEntry(axiosAuth: AxiosInstance, data: DeleteEntryState) {
     return axiosAuth.delete(`/${data.journalId}/${data.entryId}`);
   },
 };

@@ -12,11 +12,11 @@ const root = ReactDOM.createRoot(
 );
 
 root.render(
-  <AuthContextProvider>
-    <SnackbarContextProvider>
-      <QueryClientProvider client={queryClient}>
+  <QueryClientProvider client={queryClient}>
+    <AuthContextProvider>
+      <SnackbarContextProvider>
         <App />
-      </QueryClientProvider>
-    </SnackbarContextProvider>
-  </AuthContextProvider>
+      </SnackbarContextProvider>
+    </AuthContextProvider>
+  </QueryClientProvider>
 );

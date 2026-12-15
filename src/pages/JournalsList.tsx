@@ -7,6 +7,8 @@ import Spinner from "../components/UI/Spinner";
 import api from "../services/api";
 import React, { useState } from "react";
 import JournalFormDialog from "../components/Journal/JournalFormDialog";
+import { useAuthSession } from "../context/user-context";
+import { journalKeys, retryJournalQuery } from "../services/journal-queries";
 
 export interface BasicJournal {
   entriesAmount: number;
@@ -16,11 +18,13 @@ export interface BasicJournal {
 }
 
 const JournalsList = () => {
+  const session = useAuthSession();
   const [openAddDialog, setOpenAddDialog] = useState(false);
 
   const { data, error, isError, isLoading } = useQuery<any, AxiosError>(
-    ["journals"],
-    api.getJournals
+    journalKeys.list(session),
+    ({ signal }) => api.getJournals(session.client, signal),
+    { retry: retryJournalQuery },
   );
 
   let content: React.ReactNode = <Spinner />;

@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Quill } from "react-quill";
 import { expect, it, vi } from "vitest";
-import axiosAuth from "../../services/axios";
+import AuthContext from "../../context/user-context";
+import { createAuthenticatedClient } from "../../services/axios";
 import { sanitizeEntryHtml } from "../../utils/sanitize-entry-html";
 import EntryDetailsDialog from "./EntryDetailsDialog";
 import EntryFormDialog from "./EntryFormDialog";
@@ -10,9 +11,7 @@ import EntryFormDialog from "./EntryFormDialog";
 vi.mock("@mui/icons-material", () => ({ Close: () => null }));
 vi.mock("../../services/api-config", () => ({ apiBaseUrl: "https://example.invalid/" }));
 vi.mock("../../services/axios", () => ({
-  default: {
-    patch: vi.fn(async () => ({})),
-  },
+  createAuthenticatedClient: vi.fn(() => ({ patch: vi.fn(async () => ({})) })),
 }));
 
 const formattedBody = [
@@ -89,10 +88,22 @@ it("renders only sanitized stored HTML in the reader", () => {
 it("sanitizes stored HTML before loading Quill and keeps the edit payload shape", async () => {
   const clipboard = vi.spyOn(Quill.import("modules/clipboard").prototype, "convert");
   const queryClient = new QueryClient();
+  const isCurrent = () => true;
+  const client = createAuthenticatedClient("fixture-token", isCurrent, vi.fn());
   try {
     render(
       <QueryClientProvider client={queryClient}>
-        <EntryFormDialog entry={entry} open journalId="journal-1" handleClose={vi.fn()} />
+        <AuthContext.Provider
+          value={{
+            session: { id: 1, userId: "fixture-user", client, isCurrent },
+            isLoggedIn: true,
+            sessionExpired: false,
+            login: vi.fn(),
+            logout: vi.fn(),
+          }}
+        >
+          <EntryFormDialog entry={entry} open journalId="journal-1" handleClose={vi.fn()} />
+        </AuthContext.Provider>
       </QueryClientProvider>,
     );
 
@@ -114,7 +125,7 @@ it("sanitizes stored HTML before loading Quill and keeps the edit payload shape"
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
     await waitFor(() => {
-      expect(axiosAuth.patch).toHaveBeenCalledWith("/journal-1/entry-1", {
+      expect(client.patch).toHaveBeenCalledWith("/journal-1/entry-1", {
         title: "Edited title",
         body: editedBody,
       });

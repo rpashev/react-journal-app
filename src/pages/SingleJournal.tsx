@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
@@ -24,6 +24,9 @@ import EntryDetailsDialog from "../components/Entry/EntryDetailsDialog";
 import JournalFormDialog from "../components/Journal/JournalFormDialog";
 import ConfirmDialog from "../components/UI/ConfirmDialog";
 import SnackbarContext from "../context/snackbar-context";
+import { useAuthSession } from "../context/user-context";
+import { useSessionMutation } from "../hooks/use-session-mutation";
+import { journalKeys, retryJournalQuery } from "../services/journal-queries";
 
 export interface DeleteEntryState {
   journalId: string;
@@ -35,10 +38,12 @@ export interface DeleteJournalState {
 }
 
 const SingleJournal = () => {
-  const { journalId } = useParams();
+  const session = useAuthSession();
+  const journalId = useParams().journalId!;
   const { data, error, isError, isLoading } = useQuery<any, AxiosError>(
-    ["single-journal", journalId],
-    () => api.getJournal(journalId)
+    journalKeys.detail(session, journalId),
+    ({ signal }) => api.getJournal(session.client, journalId, signal),
+    { retry: retryJournalQuery },
   );
 
   const navigate = useNavigate();
@@ -57,14 +62,10 @@ const SingleJournal = () => {
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
   const queryClient = useQueryClient();
 
-  const { isLoading: isDeletingEntry, mutate } = useMutation<
-    any,
-    AxiosError,
-    DeleteEntryState
-  >(api.deleteEntry, {
+  const { isLoading: isDeletingEntry, mutate } = useSessionMutation(session, api.deleteEntry, {
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["single-journal", journalId],
+        queryKey: journalKeys.detail(session, journalId),
       });
       setOpenDeleteEntryDialog(false);
       snackbarContext.showMessage("Succesfully deleted entry!");
@@ -79,10 +80,10 @@ const SingleJournal = () => {
   });
 
   const { isLoading: isDeletingJournal, mutate: mutateDeleteJournal } =
-    useMutation<any, AxiosError, DeleteJournalState>(api.deleteJournal, {
+    useSessionMutation(session, api.deleteJournal, {
       onSuccess: () => {
         queryClient.invalidateQueries({
-          queryKey: ["journals"],
+          queryKey: journalKeys.list(session),
         });
         setOpenDeleteJournalDialog(false);
         navigate("/journals");
@@ -268,13 +269,13 @@ const SingleJournal = () => {
         open={openAddDialog}
         handleClose={handleCloseAddDialog}
         entry={null}
-        journalId={journalId!}
+        journalId={journalId}
       />
       <EntryFormDialog
         open={openEditDialog}
         handleClose={handleCloseEditDialog}
         entry={selectedEntry}
-        journalId={journalId!}
+        journalId={journalId}
       />
       <EntryDetailsDialog
         open={openDetailsDialog}

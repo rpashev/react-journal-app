@@ -16,12 +16,14 @@ import "react-quill/dist/quill.snow.css";
 import { formats, toolbarOptions } from "../../utils/quill";
 import { entryContent } from "../../utils/formatters";
 import { sanitizeEntryHtml } from "../../utils/sanitize-entry-html";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AxiosError } from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
 import { Entry } from "../Journal/JournalEntriesTable";
 import SnackbarContext from "../../context/snackbar-context";
+import { useAuthSession } from "../../context/user-context";
 import useInput from "../../hooks/use-input";
+import { useSessionMutation } from "../../hooks/use-session-mutation";
+import { journalKeys } from "../../services/journal-queries";
 
 interface Props {
   open: boolean;
@@ -61,6 +63,7 @@ const EntryFormDialog = ({ open, handleClose, entry, journalId }: Props) => {
   Quill.register(AlignStyle, true);
 
   const queryClient = useQueryClient();
+  const session = useAuthSession();
   const snackbarContext = useContext(SnackbarContext);
 
   const handleCloseAndClearState = () => {
@@ -77,34 +80,27 @@ const EntryFormDialog = ({ open, handleClose, entry, journalId }: Props) => {
     }
   }, [entry]);
 
-  const { isLoading, mutate } = useMutation<any, AxiosError, EntryInputState>(
-    api.createEntry,
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ["single-journal", journalId],
-        });
-        handleCloseAndClearState();
-        snackbarContext.showMessage("Successfully added entry!");
-      },
-      onError: (error) => {
-        const err: any = error?.response?.data;
-        snackbarContext.showMessage(
-          err?.message || "Error saving entry!",
-          "error"
-        );
-      },
-    }
-  );
-
-  const { isLoading: isLoadingEditing, mutate: mutateEdit } = useMutation<
-    any,
-    AxiosError,
-    EntryEditInputState
-  >(api.editEntry, {
+  const { isLoading, mutate } = useSessionMutation(session, api.createEntry, {
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["single-journal", journalId],
+        queryKey: journalKeys.detail(session, journalId),
+      });
+      handleCloseAndClearState();
+      snackbarContext.showMessage("Successfully added entry!");
+    },
+    onError: (error) => {
+      const err: any = error?.response?.data;
+      snackbarContext.showMessage(
+        err?.message || "Error saving entry!",
+        "error"
+      );
+    },
+  });
+
+  const { isLoading: isLoadingEditing, mutate: mutateEdit } = useSessionMutation(session, api.editEntry, {
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: journalKeys.detail(session, journalId),
       });
       handleCloseAndClearState();
       snackbarContext.showMessage("Successfully modified entry!");

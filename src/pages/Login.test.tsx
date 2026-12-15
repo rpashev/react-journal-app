@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import api from "../services/api";
 import Login from "./Login";
 
+vi.mock("../services/api-config", () => ({ apiBaseUrl: "https://example.invalid/" }));
 vi.mock("../services/api", () => ({
   default: {
     login: vi.fn(async () => ({ data: { token: "fixture-token", userId: "fixture-user" } })),
