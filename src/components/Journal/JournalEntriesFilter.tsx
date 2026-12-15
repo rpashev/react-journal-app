@@ -6,7 +6,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
-import Search from "@material-ui/icons/Search";
+import { Search } from "@mui/icons-material";
 import React from "react";
 
 interface Props {

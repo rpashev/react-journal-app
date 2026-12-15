@@ -1,19 +1,20 @@
 import axios from "axios";
-import { LoginInputState } from "../pages/Login";
+import type { LoginInputState } from "../pages/Login";
+import { apiBaseUrl } from "./api-config";
 import axiosAuth from "./axios";
-import {
+import type {
   EntryEditInputState,
   EntryInputState,
 } from "../components/Entry/EntryFormDialog";
-import { DeleteEntryState, DeleteJournalState } from "../pages/SingleJournal";
-import {
+import type { DeleteEntryState, DeleteJournalState } from "../pages/SingleJournal";
+import type {
   JournalEditInputState,
   JournalInputState,
 } from "../components/Journal/JournalFormDialog";
 
-export default {
+const api = {
   login(inputs: LoginInputState) {
-    return axios.post(`${process.env.REACT_APP_BASE_URL}auth/login`, {
+    return axios.post(`${apiBaseUrl}auth/login`, {
       email: inputs.email,
       password: inputs.password,
     });
@@ -21,7 +22,7 @@ export default {
 
   register(formState: any) {
     //to be typed
-    return axios.post(`${process.env.REACT_APP_BASE_URL}auth/signup`, {
+    return axios.post(`${apiBaseUrl}auth/signup`, {
       ...formState,
     });
   },
@@ -47,7 +48,7 @@ export default {
   },
 
   getJournals() {
-    return axiosAuth.get(`${process.env.REACT_APP_BASE_URL}journals`);
+    return axiosAuth.get(`${apiBaseUrl}journals`);
   },
 
   createEntry(data: EntryInputState) {
@@ -72,3 +73,5 @@ export default {
     return axiosAuth.delete(`/${data.journalId}/${data.entryId}`);
   },
 };
+
+export default api;

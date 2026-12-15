@@ -1,6 +1,5 @@
-import { ReactJSXElement } from "@emotion/react/types/jsx-namespace";
 import { Box, Container, Typography, Alert, Button } from "@mui/material";
-import AddIcon from "@material-ui/icons/Add";
+import { Add as AddIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import JournalCard from "../components/Journal/JournalCard";
@@ -24,7 +23,7 @@ const JournalsList = () => {
     api.getJournals
   );
 
-  let content: ReactJSXElement = <Spinner />;
+  let content: React.ReactNode = <Spinner />;
   if (isError) {
     let err: any = error?.response?.data;
 

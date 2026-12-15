@@ -9,7 +9,7 @@ import {
   IconButton,
   Alert,
 } from "@mui/material";
-import Close from "@material-ui/icons/Close";
+import { Close } from "@mui/icons-material";
 import React, { useState, useContext, useEffect } from "react";
 import ReactQuill, { Quill } from "react-quill";
 import "react-quill/dist/quill.snow.css";

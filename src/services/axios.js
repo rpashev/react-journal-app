@@ -1,7 +1,8 @@
 import axios from "axios";
+import { apiBaseUrl } from "./api-config";
 
-let axiosAuth = axios.create({
-  baseURL: `${process.env.REACT_APP_BASE_URL}journals`,
+const axiosAuth = axios.create({
+  baseURL: `${apiBaseUrl}journals`,
 });
 
 axiosAuth.interceptors.request.use(function (config) {

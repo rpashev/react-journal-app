@@ -10,7 +10,7 @@ import {
   Typography,
   TablePagination,
 } from "@mui/material";
-import { Edit, Delete, Visibility } from "@material-ui/icons";
+import { Edit, Delete, Visibility } from "@mui/icons-material";
 import { grey } from "@mui/material/colors";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { filterByDate } from "../../utils/validations";

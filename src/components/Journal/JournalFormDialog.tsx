@@ -9,7 +9,7 @@ import {
   IconButton,
   Alert,
 } from "@mui/material";
-import Close from "@material-ui/icons/Close";
+import { Close } from "@mui/icons-material";
 import { Fragment } from "react";
 import "react-quill/dist/quill.snow.css";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

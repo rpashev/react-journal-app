@@ -13,9 +13,7 @@ import {
   IconButton,
   Typography,
 } from "@mui/material";
-import { Edit, Delete } from "@material-ui/icons";
-import AddIcon from "@material-ui/icons/Add";
-import ArrowBackIcon from "@material-ui/icons/ArrowBack";
+import { Edit, Delete, Add as AddIcon, ArrowBack as ArrowBackIcon } from "@mui/icons-material";
 import JournalEntriesTable, {
   Entry,
 } from "../components/Journal/JournalEntriesTable";

@@ -32,6 +32,7 @@ Journaling is an interest of mine so I was very keen on creating an app that I a
 - React 18.2.0
 - React Router 6.10.0
 - TypeScript
+- Vite
 - Material UI
 - Context API
 - React-Query
@@ -70,26 +71,13 @@ Journaling is an interest of mine so I was very keen on creating an app that I a
 
 
 ## Setup
-### To get a local copy up and running follow these simple steps:
 
-1. Make sure you have **`node`** and **`npm`** installed globally on your machine.  
+1. Use Node.js 24 LTS. The pinned version is in `.nvmrc`. With nvm-windows, run `nvm install 24.24.0` and `nvm use 24.24.0` if needed.
+2. Run `npm ci`.
+3. Create `.env.local` from `.env.example` and set `VITE_API_BASE_URL` to the public base URL of the journal API. When migrating an existing checkout, use the same URL as `REACT_APP_BASE_URL` in `.env`.
+4. Run `npm run dev` or `npm start` and open [http://localhost:3000](http://localhost:3000). If the port is occupied, stop the old server or choose a free port with `npm run dev -- --port 3001`.
 
-2. Clone the repo  
-    ### `git clone https://github.com/rpashev/react-journal-app.git`  
-
-3. Install NPM packages  
-    ### `npm install`    
-  
-4. Run the app in development mode with hot reloading  
-    ### `npm start`  
-
-5. You can view the app on [http://localhost:3000](http://localhost:3000)  
- 
-6. To build for production run the following command  
-    ### `npm run build`
-    
-7. If you want to connect to the backend follow the instructions [here](https://github.com/rpashev/journal-app-REST/#readme)
-
+Run `npm run typecheck`, `npm run lint`, and `npm test` for local checks. Run `npm run build` to create `dist` and `npm run preview` to serve that build locally. For API setup, see the [backend repository](https://github.com/rpashev/journal-app-REST/#readme).
 
 ## Room for Improvement
 - implement an "Auto Logout" functionality on JWT expiration

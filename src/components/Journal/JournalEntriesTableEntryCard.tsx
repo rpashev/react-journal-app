@@ -1,4 +1,4 @@
-import { Visibility, Edit, Delete } from "@material-ui/icons";
+import { Visibility, Edit, Delete } from "@mui/icons-material";
 import {
   Card,
   CardContent,
