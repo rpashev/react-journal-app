@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useMemo } from "react";
 import { Close } from "@mui/icons-material";
 import {
   Dialog,
@@ -8,8 +8,10 @@ import {
   Button,
   DialogActions,
 } from "@mui/material";
+import "react-quill/dist/quill.snow.css";
 
 import { formatDate } from "../../utils/formatters";
+import { sanitizeEntryHtml } from "../../utils/sanitize-entry-html";
 import { Entry } from "../Journal/JournalEntriesTable";
 
 interface Props {
@@ -19,6 +21,9 @@ interface Props {
 }
 
 const EntryDetailsDialog = ({ entry, open, handleClose }: Props) => {
+  const body = entry?.body;
+  const safeBody = useMemo(() => sanitizeEntryHtml(body), [body]);
+
   return (
     <Dialog
       maxWidth="lg"
@@ -83,8 +88,13 @@ const EntryDetailsDialog = ({ entry, open, handleClose }: Props) => {
               background: "#555",
             },
           }}
-          dangerouslySetInnerHTML={{ __html: entry?.body }}
-        ></DialogContent>
+        >
+          <div
+            className="ql-editor"
+            style={{ height: "auto", padding: 0, overflowY: "visible" }}
+            dangerouslySetInnerHTML={{ __html: safeBody }}
+          />
+        </DialogContent>
       </Fragment>
 
       <DialogActions>

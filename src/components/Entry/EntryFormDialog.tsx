@@ -15,6 +15,7 @@ import ReactQuill, { Quill } from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { formats, toolbarOptions } from "../../utils/quill";
 import { entryContent } from "../../utils/formatters";
+import { sanitizeEntryHtml } from "../../utils/sanitize-entry-html";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import api from "../../services/api";
@@ -72,7 +73,7 @@ const EntryFormDialog = ({ open, handleClose, entry, journalId }: Props) => {
   useEffect(() => {
     if (entry) {
       setTitle(entry.title);
-      setBody(entry.body);
+      setBody(sanitizeEntryHtml(entry.body));
     }
   }, [entry]);
 
